@@ -140,6 +140,7 @@ class ShowSessionViewSet(viewsets.ModelViewSet):
                 - Count("tickets")
             )
         )
+        .order_by("-show_time")
     )
     serializer_class = ShowSessionListSerializer
     permission_classes = (IsAdminOrIfAuthenticatedReadOnly,)

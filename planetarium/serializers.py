@@ -29,7 +29,8 @@ class ShowThemeSerializer(serializers.ModelSerializer):
 class AstronomyShowSerializer(serializers.ModelSerializer):
     image = serializers.ImageField(read_only=True)
     themes = serializers.SlugRelatedField(
-        many=True, slug_field="name"
+        many=True, slug_field="name",
+        queryset=ShowTheme.objects.all(),
     )
 
     class Meta:
@@ -135,7 +136,9 @@ class ShowSessionDetailSerializer(serializers.ModelSerializer):
 
 
 class ReservationSerializer(serializers.ModelSerializer):
-    tickets = TicketSerializer(many=True, read_only=False, allow_empty=False)
+    tickets = TicketSerializer(
+        many=True, read_only=False, allow_empty=False, write_only=True
+    )
 
     class Meta:
         model = Reservation
