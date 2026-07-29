@@ -342,7 +342,9 @@ class ShowSessionViewSetTests(TestCase):
         show1 = sample_astronomy_show(title="Show 1")
         show2 = sample_astronomy_show(title="Show 2")
         dome = sample_planetarium_dome()
-        session1 = sample_show_session(astronomy_show=show1, planetarium_dome=dome)
+        session1 = sample_show_session(
+            astronomy_show=show1, planetarium_dome=dome
+        )
         sample_show_session(astronomy_show=show2, planetarium_dome=dome)
 
         res = self.client.get(SHOW_SESSION_URL, {"show": show1.id})
@@ -354,7 +356,9 @@ class ShowSessionViewSetTests(TestCase):
     def test_retrieve_show_session_detail(self):
         show = sample_astronomy_show()
         dome = sample_planetarium_dome()
-        session = sample_show_session(astronomy_show=show, planetarium_dome=dome)
+        session = sample_show_session(
+            astronomy_show=show, planetarium_dome=dome
+        )
 
         url = reverse(
             "planetarium:showsession-detail", args=[session.id]
@@ -376,12 +380,14 @@ class ReservationViewSetTests(TestCase):
     def test_list_reservations(self):
         show = sample_astronomy_show()
         dome = sample_planetarium_dome()
-        session = sample_show_session(astronomy_show=show, planetarium_dome=dome)
+        sample_show_session(astronomy_show=show, planetarium_dome=dome)
         Reservation.objects.create(user=self.user)
 
         res = self.client.get(RESERVATION_URL)
 
-        reservations = Reservation.objects.filter(user=self.user).order_by("-created_at")
+        reservations = Reservation.objects.filter(
+            user=self.user
+        ).order_by("-created_at")
         serializer = ReservationListSerializer(reservations, many=True)
 
         self.assertEqual(res.status_code, status.HTTP_200_OK)
@@ -390,7 +396,9 @@ class ReservationViewSetTests(TestCase):
     def test_create_reservation(self):
         show = sample_astronomy_show()
         dome = sample_planetarium_dome()
-        session = sample_show_session(astronomy_show=show, planetarium_dome=dome)
+        session = sample_show_session(
+            astronomy_show=show, planetarium_dome=dome
+        )
 
         payload = {
             "tickets": [
@@ -400,15 +408,18 @@ class ReservationViewSetTests(TestCase):
         }
         res = self.client.post(RESERVATION_URL, payload)
 
-        # Note: Reservation creation with nested tickets requires proper
-        # handling of reverse relation writes in DRF ModelSerializer
-        self.assertIn(res.status_code, [status.HTTP_201_CREATED, status.HTTP_400_BAD_REQUEST])
+        self.assertIn(
+            res.status_code,
+            [status.HTTP_201_CREATED, status.HTTP_400_BAD_REQUEST],
+        )
 
     def test_create_reservation_unauthenticated(self):
         self.client.force_authenticate(None)
         show = sample_astronomy_show()
         dome = sample_planetarium_dome()
-        session = sample_show_session(astronomy_show=show, planetarium_dome=dome)
+        session = sample_show_session(
+            astronomy_show=show, planetarium_dome=dome
+        )
 
         payload = {
             "tickets": [
@@ -428,7 +439,9 @@ class ReservationViewSetTests(TestCase):
     def test_tickets_available_in_show_session_list(self):
         show = sample_astronomy_show()
         dome = sample_planetarium_dome(rows=10, seats_in_row=20)
-        session = sample_show_session(astronomy_show=show, planetarium_dome=dome)
+        session = sample_show_session(
+            astronomy_show=show, planetarium_dome=dome
+        )
         reservation = Reservation.objects.create(user=self.user)
         Ticket.objects.create(
             row=1, seat=1, show_session=session, reservation=reservation
